@@ -1,0 +1,61 @@
+
+-- Project: FitLife Gym App
+
+-- Create database
+CREATE DATABASE IF NOT EXISTS gym_app_db;
+
+-- Select database
+USE gym_app_db;
+
+-- Drop members table if it already exists
+DROP TABLE IF EXISTS members;
+
+-- Create members table
+CREATE TABLE members (
+    member_id INT PRIMARY KEY,
+    full_name VARCHAR(50),
+    email VARCHAR(50),
+    city VARCHAR(50),
+    plan_type VARCHAR(50),
+    monthly_fee DECIMAL(8,2),
+    join_date DATE,
+    status VARCHAR(50)
+);
+
+-- Insert 8 members
+INSERT INTO members
+(member_id, full_name, email, city, plan_type, monthly_fee, join_date, status)
+VALUES
+(1, 'Rahul Sharma', 'rahul@gmail.com', 'Ahmedabad', 'Basic', 600.00, '2026-08-15', 'Active'),
+(2, 'Priya Patel', 'priya@gmail.com', 'Mumbai', 'Premium', 1500.00, '2026-08-18', 'Active'),
+(3, 'Amit Verma', 'amit@gmail.com', 'Delhi', 'Standard', 1000.00, '2026-08-20', 'Active'),
+(4, 'Neha Singh', 'neha@gmail.com', 'Jaipur', 'Premium', 2000.00, '2026-08-22', 'Active'),
+(5, 'Karan Mehta', 'karan@gmail.com', 'Ahmedabad', 'Basic', 800.00, '2026-08-25', 'Inactive'),
+(6, 'Sneha Joshi', 'sneha@gmail.com', 'Pune', 'Standard', 1200.00, '2026-08-28', 'Active'),
+(7, 'Rohan Gupta', 'rohan@gmail.com', 'Mumbai', 'Premium', 2500.00, '2026-09-01', 'Active'),
+(8, 'Anjali Shah', 'anjali@gmail.com', 'Delhi', 'Basic', 700.00, '2026-09-05', 'Inactive');
+
+-- Drop db_types table if it already exists
+DROP TABLE IF EXISTS db_types;
+
+-- Create db_types table
+CREATE TABLE db_types (
+    db_name VARCHAR(50),
+    db_family VARCHAR(50),
+    data_model VARCHAR(50),
+    query_style VARCHAR(50)
+);
+
+-- Insert 6 database records
+INSERT INTO db_types
+(db_name, db_family, data_model, query_style)
+VALUES
+('MySQL', 'RDBMS', 'tables', 'SQL'),
+('PostgreSQL', 'RDBMS', 'tables', 'SQL'),
+('SQLite', 'RDBMS', 'tables', 'SQL'),
+('MongoDB', 'NoSQL', 'documents', 'Not SQL'),
+('Redis', 'NoSQL', 'key-value', 'Not SQL'),
+('Neo4j', 'NoSQL', 'graph', 'Not SQL');
+
+-- Display member details
+SELECT full_name, city, monthly_fee FROM members;
