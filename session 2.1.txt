@@ -1,0 +1,150 @@
+
+-- SESSION 2: MEMBER QUERIES
+-- Gym App: FitLife Gym
+
+<p>Create 'member_queries.sql' that builds a `members` table (same columns as 'gym_app_practice.sql') with 15 fictional members: at least 5 Indian cities, plans 'Basic', 'Standard' and 'Premium', fees from ₹600 to ₹2,500, and 3 members with status 'Inactive'. Then write four queries: all 'Premium' members, names and fees of 'Active' members from highest to lowest fee, the 3 most recent joiners, and the distinct cities. Hint: If you missed Session 1, create the table with 8 rows first, then add 7 more.</p>
+
+
+CREATE DATABASE IF NOT EXISTS gym_app_db;
+USE gym_app_db;
+
+-- =====================================
+-- PART 1: CREATE TABLE AND INSERT 15 MEMBERS
+-- =====================================
+
+DROP TABLE IF EXISTS members;
+
+CREATE TABLE members (
+    member_id INT PRIMARY KEY,
+    full_name VARCHAR(50),
+    email VARCHAR(50),
+    city VARCHAR(50),
+    plan_type VARCHAR(50),
+    monthly_fee DECIMAL(8,2),
+    join_date DATE,
+    status VARCHAR(50)
+);
+
+-- Insert 15 fictional gym members
+
+INSERT INTO members
+(member_id, full_name, email, city, plan_type, monthly_fee, join_date, status)
+VALUES
+(1, 'Rahul Sharma', 'rahul@example.com', 'Ahmedabad', 'Premium', 2000.00, '2026-02-10', 'Active'),
+(2, 'Riya Patel', 'riya@example.com', 'Mumbai', 'Premium', 2500.00, '2026-07-14', 'Active'),
+(3, 'Amit Verma', 'amit@example.com', 'Delhi', 'Standard', 1200.00, '2026-03-05', 'Active'),
+(4, 'Anjali Shah', 'anjali@example.com', 'Pune', 'Basic', 700.00, '2026-01-20', 'Active'),
+(5, 'Karan Mehta', 'karan@example.com', 'Jaipur', 'Premium', 1800.00, '2026-04-12', 'Inactive'),
+(6, 'Rohan Gupta', 'rohan@example.com', 'Ahmedabad', 'Standard', 1000.00, '2026-05-22', 'Active'),
+(7, 'Sneha Joshi', 'sneha@example.com', 'Mumbai', 'Premium', 1500.00, '2026-06-30', 'Active'),
+(8, 'Vikram Singh', 'vikram@example.com', 'Surat', 'Basic', 600.00, '2026-02-01', 'Inactive'),
+(9, 'Pooja Desai', 'pooja@example.com', 'Delhi', 'Standard', 1300.00, '2026-08-01', 'Active'),
+(10, 'Arjun Rao', 'arjun@example.com', 'Pune', 'Premium', 2200.00, '2026-09-15', 'Active'),
+(11, 'Meera Joshi', 'meera@example.com', 'Jaipur', 'Basic', 800.00, '2026-06-15', 'Active'),
+(12, 'Aarav Shah', 'aarav@example.com', 'Surat', 'Standard', 1100.00, '2026-04-30', 'Inactive'),
+(13, 'Kavya Patel', 'kavya@example.com', 'Ahmedabad', 'Premium', 1700.00, '2026-05-10', 'Active'),
+(14, 'Nisha Verma', 'nisha@example.com', 'Mumbai', 'Basic', 900.00, '2026-07-01', 'Active'),
+(15, 'Dev Kumar', 'dev@example.com', 'Delhi', 'Standard', 1400.00, '2026-10-02', 'Active');
+
+
+-- =====================================
+-- PART 1: FOUR BASIC QUERIES
+-- =====================================
+
+-- Query 1: All Premium members
+SELECT *
+FROM members
+WHERE plan_type = 'Premium';
+
+-- Query 2: Active members, highest fee first
+SELECT full_name, monthly_fee
+FROM members
+WHERE status = 'Active'
+ORDER BY monthly_fee DESC;
+
+-- Query 3: Three most recent joiners
+SELECT *
+FROM members
+ORDER BY join_date DESC
+LIMIT 3;
+
+-- Query 4: Distinct cities
+SELECT DISTINCT city
+FROM members;
+
+
+-- =====================================
+-- PART 2: AND, OR, IN, BETWEEN
+-- =====================================
+
+-- Query 5: Premium members paying more than 1500 (AND)
+SELECT *
+FROM members
+WHERE plan_type = 'Premium'
+AND monthly_fee > 1500;
+
+-- Query 6: Active members from Ahmedabad or Mumbai (OR)
+SELECT *
+FROM members
+WHERE status = 'Active'
+AND (city = 'Ahmedabad' OR city = 'Mumbai');
+
+-- Query 7: Basic or Standard plans (IN)
+SELECT *
+FROM members
+WHERE plan_type IN ('Basic', 'Standard');
+
+-- Query 8: Members who joined between January and June 2026 (BETWEEN)
+SELECT *
+FROM members
+WHERE join_date BETWEEN '2026-01-01' AND '2026-06-30';
+
+
+-- =====================================
+-- PART 3: FOUR LIKE QUERIES
+-- =====================================
+
+-- Query 9: Names starting with R
+SELECT *
+FROM members
+WHERE full_name LIKE 'R%';
+
+-- Query 10: Names whose second letter is a
+SELECT *
+FROM members
+WHERE full_name LIKE '_a%';
+
+-- Query 11: Active members whose email ends with @example.com
+SELECT *
+FROM members
+WHERE status = 'Active'
+AND email LIKE '%@example.com';
+
+-- Query 12: Emails NOT ending with @example.com
+SELECT *
+FROM members
+WHERE email NOT LIKE '%@example.com';
+
+
+SELECT * FROM members
+WHERE plan_type = 'Premium';
+
+
+
+SELECT full_name, monthly_fee
+FROM members
+WHERE status = 'Active'
+ORDER BY monthly_fee DESC;
+
+
+SELECT * FROM members
+ORDER BY join_date DESC
+LIMIT 3;
+
+
+SELECT DISTINCT city FROM members;
+
+
+
+
+
