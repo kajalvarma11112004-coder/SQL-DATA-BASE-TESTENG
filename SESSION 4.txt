@@ -1,0 +1,159 @@
+1. <p>Create 'fest_constraints.sql' for a fictional college fest you name yourself, with two tables: `events` (event_id primary key, event_name NOT NULL and UNIQUE, fee_amount with a CHECK between 0 and 500, max_seats with a CHECK above 0) and `participants` (participant_id primary key, full_name NOT NULL, email NOT NULL and UNIQUE, college_name, city, age with a CHECK between 16 and 35). Insert 4 valid events and 6 valid participants. Hint: MySQL enforces CHECK only from version 8.0.16; run `SELECT VERSION();` if a bad value is wrongly accepted later.</p>
+
+-- College Fest: TechNova College Fest 2026
+
+-- Create database
+CREATE DATABASE IF NOT EXISTS technova_fest;
+USE technova_fest;
+
+-- Create events table
+CREATE TABLE events (
+    event_id INT PRIMARY KEY,
+    event_name VARCHAR(100) NOT NULL UNIQUE,
+    fee_amount DECIMAL(8,2),
+    max_seats INT,
+
+    CHECK (fee_amount BETWEEN 0 AND 500),
+    CHECK (max_seats > 0)
+);
+
+-- Create participants table
+CREATE TABLE participants (
+    participant_id INT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    college_name VARCHAR(100),
+    city VARCHAR(50),
+    age INT,
+
+    CHECK (age BETWEEN 16 AND 35)
+);
+
+-- Insert 4 valid events
+INSERT INTO events VALUES
+(1, 'CodeSprint', 100, 60),
+(2, 'RoboRumble', 250, 40),
+(3, 'PixelPerfect', 150, 50),
+(4, 'Battle of Bands', 300, 30);
+
+-- Insert 6 valid participants
+INSERT INTO participants VALUES
+(1, 'Aarav Patel', 'aarav@gmail.com', 'Sunrise College', 'Ahmedabad', 20),
+(2, 'Diya Shah', 'diya@gmail.com', 'Riverdale College', 'Vadodara', 21),
+(3, 'Kabir Mehta', 'kabir@gmail.com', 'Sunrise College', 'Surat', 19),
+(4, 'Anaya Desai', 'anaya@gmail.com', 'Horizon College', 'Ahmedabad', 22),
+(5, 'Ishaan Joshi', 'ishaan@gmail.com', 'Riverdale College', 'Rajkot', 23),
+(6, 'Mira Trivedi', 'mira@gmail.com', 'Horizon College', 'Gandhinagar', 18);
+
+-- Display events
+SELECT * FROM events;
+
+-- Display participants
+SELECT * FROM participants;
+
+-- Check MySQL version
+SELECT VERSION();
+
+
+
+2. <p>Add a `registrations` table to 'fest_constraints.sql': registration_id primary key, participant_id and event_id as foreign keys to the two tables, reg_status with DEFAULT 'Pending', and UNIQUE on the pair (participant_id, event_id). Put `DROP TABLE IF EXISTS` lines for all three tables at the top (registrations first), insert 8 valid registrations leaving reg_status out of 3 of them, and run `SELECT * FROM registrations;`. Hint: In MySQL write `FOREIGN KEY (event_id) REFERENCES events (event_id)` as its own line; the short REFERENCES form on a column is silently ignored.</p>
+
+
+CREATE TABLE registrations (
+    registration_id INT PRIMARY KEY,
+    participant_id INT NOT NULL,
+    event_id INT NOT NULL,
+    reg_status VARCHAR(20) DEFAULT 'Pending',
+
+    FOREIGN KEY (participant_id)
+        REFERENCES participants (participant_id),
+
+    FOREIGN KEY (event_id)
+        REFERENCES events (event_id),
+
+    UNIQUE (participant_id, event_id)
+);
+
+
+
+
+3.<p>Finish 'fest_constraints.sql' with seven invalid INSERT statements, each breaking exactly one rule: duplicate primary key, event_id 99 that does not exist, duplicate email, NULL full_name, fee_amount 900, age 12, and a repeated participant-event pair. Run each one alone, write the exact error text your tool shows in a comment under it, and save every error screenshot in a folder named 's4_output'. Hint: Many tools stop a script at the first error, so select and run one statement at a time.</p>
+
+
+SELECT * FROM registrations;
+
+-- 1. Duplicate Primary Key
+INSERT INTO events
+(event_id, event_name, fee_amount, max_seats)
+VALUES
+(1, 'AI Challenge', 200, 25);
+
+-- Exact error message:
+-- Write your MySQL error here
+
+-- 2. Foreign Key Violation
+INSERT INTO registrations
+(registration_id, participant_id, event_id, reg_status)
+VALUES
+(9, 6, 99, 'Pending');
+
+-- Exact error message:
+-- Write your MySQL error here
+
+
+-- 3. Duplicate Email
+INSERT INTO participants
+(participant_id, full_name, email, college_name, city, age)
+VALUES
+(7, 'Riya Shah', 'aarav@gmail.com',
+ 'New College', 'Pune', 20);
+
+-- Exact error message:
+-- Write your MySQL error here
+
+-- 4. NULL Full Name
+INSERT INTO participants
+(participant_id, full_name, email, college_name, city, age)
+VALUES
+(7, NULL, 'riya@gmail.com',
+ 'New College', 'Pune', 20);
+
+-- Exact error message:
+-- Write your MySQL error here
+
+
+-- 5. Invalid Fee Amount
+INSERT INTO events
+(event_id, event_name, fee_amount, max_seats)
+VALUES
+(5, 'Design Dash', 900, 20);
+
+-- Exact error message:
+-- Write your MySQL error here
+
+
+-- 6. Invalid Age
+INSERT INTO participants
+(participant_id, full_name, email, college_name, city, age)
+VALUES
+(7, 'Riya Shah', 'riya@gmail.com',
+ 'New College', 'Pune', 12);
+
+-- Exact error message:
+-- Write your MySQL error here
+
+
+-- 7. Duplicate Participant-Event Pair
+INSERT INTO registrations
+(registration_id, participant_id, event_id, reg_status)
+VALUES
+(9, 1, 1, 'Confirmed');
+
+-- Exact error message:
+-- Write your MySQL error here
+
+
+
+
+
+
