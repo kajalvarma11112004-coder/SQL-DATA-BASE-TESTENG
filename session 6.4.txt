@@ -1,0 +1,36 @@
+
+USE tiffin_db;
+
+SELECT user_id, full_name, wallet
+FROM app_users
+ORDER BY user_id;
+
+-- =====================================
+-- TEST 1: WALLET TRANSFER USING ROLLBACK
+-- =====================================
+
+-- Check balances before transfer
+SELECT user_id, full_name, wallet
+FROM app_users
+WHERE user_id IN (1, 2);
+
+-- Start transaction
+START TRANSACTION;
+
+-- Deduct Rs. 200 from user 1
+UPDATE app_users
+SET wallet = wallet - 200
+WHERE user_id = 1 AND wallet >= 200;
+
+-- Add Rs. 200 to user 2
+UPDATE app_users
+SET wallet = wallet + 200
+WHERE user_id = 2;
+
+-- Cancel the transaction
+ROLLBACK;
+
+-- Check balances after ROLLBACK
+SELECT user_id, full_name, wallet
+FROM app_users
+WHERE user_id IN (1, 2);

@@ -1,0 +1,217 @@
+session 6
+
+ 1  `app_users` (user_id primary key, full_name NOT NULL, email NOT NULL and UNIQUE, phone, city, status DEFAULT 'Active', wallet_balance DEFAULT 0, failed_attempts DEFAULT 0). Insert 6 users as if each signed up through the app (phones like 9000000001, wallets from ₹0 to ₹1,500), then write one SELECT using IN with all 6 emails that returns exactly 6 rows matching what you entered. Hint: DEFAULT applies only when the column is left out of the INSERT's column list.</p>
+
+-- ============================================================
+-- File: tiffin_db_checks.sql
+-- Fictional app: GharKaTiffin
+-- Database: MySQL 8.x
+--
+-- Run this whole file in MySQL Workbench (or another MySQL client).
+-- The CREATE TABLE statements are deliberately outside transactions.
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS tiffin_db;
+USE tiffin_db;
+
+-- ------------------------------------------------------------
+-- PART 1: Main app users
+-- ------------------------------------------------------------
+DROP TABLE IF EXISTS ui_profile_screen;
+DROP TABLE IF EXISTS signup_staging;
+DROP TABLE IF EXISTS app_users;
+
+CREATE TABLE app_users (
+    user_id INT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    phone VARCHAR(20),
+    city VARCHAR(60),
+    status VARCHAR(20) DEFAULT 'Active',
+    wallet_balance DECIMAL(10,2) DEFAULT 0,
+    failed_attempts INT DEFAULT 0
+);
+
+-- Six fictional users signed up through the app.
+-- status and failed_attempts are intentionally left out of the
+-- INSERT column list so MySQL supplies their DEFAULT values.
+INSERT INTO app_users
+    (user_id, full_name, email, phone, city, wallet_balance)
+VALUES
+    (101, 'Aarav Shah',  'aarav.shah@example.com',  '9000000001', 'Ahmedabad', 500.00),
+    (102, 'Diya Patel',  'diya.patel@example.com',  '9000000002', 'Surat',    1000.00),
+    (103, 'Rohan Mehta', 'rohan.mehta@example.com', '9000000003', 'Vadodara',   0.00),
+    (104, 'Isha Desai',  'isha.desai@example.com',  '9000000004', 'Rajkot',   1500.00),
+    (105, 'Kabir Joshi', 'kabir.joshi@example.com', '9000000005', 'Ahmedabad', 250.00),
+    (106, 'Mira Trivedi','mira.trivedi@example.com','9000000006', 'Gandhinagar', 75.00);
+
+-- Expected: exactly 6 rows, one for each inserted email.
+SELECT user_id, full_name, email, phone, city, status,
+       wallet_balance, failed_attempts
+FROM app_users
+WHERE email IN (
+    'aarav.shah@example.com',
+    'diya.patel@example.com',
+    'rohan.mehta@example.com',
+    'isha.desai@example.com',
+    'kabir.joshi@example.com',
+    'mira.trivedi@example.com'
+)
+ORDER BY user_id;
+
+-- ------------------------------------------------------------
+-- PART 2: Signup staging data-quality checks
+-- ------------------------------------------------------------
+-- No constraints are added here because this table stores raw
+-- imported signup data, including rows that need correction.
+CREATE TABLE signup_staging (
+    staging_id INT,
+    full_name VARCHAR(100),
+    email VARCHAR(150),
+    phone VARCHAR(30),
+    plan VARCHAR(30),
+    age INT
+);
+
+-- 3 clean rows + 5 bad rows.
+-- Each bad row breaks exactly ONE of the five rules in the task.
+INSERT INTO signup_staging
+    (staging_id, full_name, email, phone, plan, age)
+VALUES
+    (1, 'Neel Shah',   'neel@example.com',   '9111111111', 'Basic',    25),
+    (2, 'Tara Patel',  'tara@example.com',   '9222222222', 'Standard', 32),
+    (3, 'Om Desai',    'om@example.com',     '9333333333', 'Premium',  45),
+
+    -- Bad row 4: empty name only
+    (4, '',            'vik@example.com',    '9444444444', 'Basic',    28),
+
+    -- Bad row 5: email has no @ only
+    (5, 'Nina Shah',   'nina.example.com',   '9555555555', 'Standard', 30),
+
+    -- Bad row 6: phone is 9 characters, not 10
+    (6, 'Jay Mehta',   'jay@example.com',    '966666666',  'Premium',  22),
+
+    -- Bad row 7: unsupported plan only
+    (7, 'Riya Joshi',  'riya@example.com',   '9777777777', 'Gold',     35),
+
+    -- Bad row 8: age is below 18 only
+    (8, 'Dev Trivedi', 'dev@example.com',    '9888888888', 'Basic',    16);
+
+-- Rule 1: name must not be empty. Expected: staging_id 4 only.
+SELECT * FROM signup_staging
+WHERE TRIM(full_name) = '';
+
+-- Rule 2: email must contain @. Expected: staging_id 5 only.
+SELECT * FROM signup_staging
+WHERE email NOT LIKE '%@%';
+
+-- Rule 3: phone must contain exactly 10 characters.
+-- Ten underscores match exactly ten characters; NOT LIKE finds
+-- any phone value with a different length. Expected: staging_id 6.
+SELECT * FROM signup_staging
+WHERE phone NOT LIKE '__________';
+
+-- Rule 4: plan must be Basic, Standard, or Premium.
+-- Expected: staging_id 7 only.
+SELECT * FROM signup_staging
+WHERE plan NOT IN ('Basic', 'Standard', 'Premium');
+
+-- Rule 5: age must be from 18 through 60 inclusive.
+-- Expected: staging_id 8 only.
+SELECT * FROM signup_staging
+WHERE age < 18 OR age > 60;
+
+-- ------------------------------------------------------------
+-- PART 3: Compare app data with what the Profile screen displays
+-- ------------------------------------------------------------
+CREATE TABLE ui_profile_screen (
+    user_id INT,
+    shown_name VARCHAR(100),
+    shown_city VARCHAR(60),
+    shown_wallet DECIMAL(10,2)
+);
+
+-- Values are manually entered to represent the app's Profile screen.
+-- Exactly THREE values differ from app_users:
+-- user 102: misspelt name; user 104: wrong city;
+-- user 105: wrong wallet amount.
+INSERT INTO ui_profile_screen
+    (user_id, shown_name, shown_city, shown_wallet)
+VALUES
+    (101, 'Aarav Shah',   'Ahmedabad',   500.00),
+    (102, 'Diya Patell',  'Surat',       1000.00),
+    (103, 'Rohan Mehta',  'Vadodara',       0.00),
+    (104, 'Isha Desai',   'Bhavnagar',  1500.00),
+    (105, 'Kabir Joshi',  'Ahmedabad',   300.00),
+    (106, 'Mira Trivedi', 'Gandhinagar',  75.00);
+
+-- Expected: exactly 3 rows, showing only mismatches.
+-- All compared values are filled in (not NULL), so <> works.
+SELECT
+    u.user_id,
+    u.full_name AS database_name,
+    p.shown_name AS profile_name,
+    u.city AS database_city,
+    p.shown_city AS profile_city,
+    u.wallet_balance AS database_wallet,
+    p.shown_wallet AS profile_wallet
+FROM app_users AS u
+JOIN ui_profile_screen AS p
+    ON u.user_id = p.user_id
+WHERE u.full_name <> p.shown_name
+   OR u.city <> p.shown_city
+   OR u.wallet_balance <> p.shown_wallet
+ORDER BY u.user_id;
+
+-- ------------------------------------------------------------
+-- PART 4: All-or-nothing wallet transfer test (₹200)
+-- ------------------------------------------------------------
+-- Transfer from user 101 to user 102.
+-- Both users have at least ₹200 before the transfer.
+-- First, demonstrate ROLLBACK: the two updates are undone.
+
+SELECT user_id, full_name, wallet_balance
+FROM app_users
+WHERE user_id IN (101, 102)
+ORDER BY user_id;
+-- Before either test: user 101 = 500; user 102 = 1000.
+
+START TRANSACTION;
+
+UPDATE app_users
+SET wallet_balance = wallet_balance - 200.00
+WHERE user_id = 101 AND wallet_balance >= 200.00;
+
+UPDATE app_users
+SET wallet_balance = wallet_balance + 200.00
+WHERE user_id = 102;
+
+ROLLBACK;
+
+-- Expected after ROLLBACK: unchanged at 500 and 1000.
+SELECT user_id, full_name, wallet_balance
+FROM app_users
+WHERE user_id IN (101, 102)
+ORDER BY user_id;
+
+-- Now repeat the same transfer and COMMIT it permanently.
+START TRANSACTION;
+
+UPDATE app_users
+SET wallet_balance = wallet_balance - 200.00
+WHERE user_id = 101 AND wallet_balance >= 200.00;
+
+UPDATE app_users
+SET wallet_balance = wallet_balance + 200.00
+WHERE user_id = 102;
+
+COMMIT;
+
+-- Expected after COMMIT: user 101 = 300; user 102 = 1200.
+SELECT user_id, full_name, wallet_balance
+FROM app_users
+WHERE user_id IN (101, 102)
+ORDER BY user_id;
+
+-- End of assignment SQL.
+

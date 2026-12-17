@@ -1,0 +1,45 @@
+
+USE tiffin_db;
+
+CREATE TABLE ui_profile_screen (
+    user_id INT,
+    shown_name VARCHAR(100),
+    shown_city VARCHAR(100),
+    shown_wallet DECIMAL(10,2)
+);
+
+
+
+INSERT INTO ui_profile_screen
+(user_id, shown_name, shown_city, shown_wallet)
+VALUES
+(1, 'Rahul Shah', 'Ahmedabad', 500.00),
+(2, 'Priya Patel', 'Surat', 750.00),
+(3, 'Amit Mehta', 'Vadodara', 1000.00),
+(4, 'Neha Sharmaa', 'Rajkot', 600.00),
+(5, 'Karan Joshi', 'Mumbai', 800.00),
+(6, 'Sneha Desai', 'Ahmedabad', 1200.00);
+
+
+
+SELECT
+    a.user_id,
+    a.full_name AS actual_name,
+    p.shown_name,
+    a.city AS actual_city,
+    p.shown_city,
+    a.wallet AS actual_wallet,
+    p.shown_wallet
+FROM app_users a
+JOIN ui_profile_screen p
+    ON a.user_id = p.user_id
+WHERE
+    a.full_name <> p.shown_name
+    OR a.city <> p.shown_city
+    OR a.wallet <> p.shown_wallet;
+
+
+
+SELECT * FROM ui_profile_screen;
+
+SELECT * FROM app_users;
