@@ -1,18 +1,23 @@
+session 7
+
+
 
 -- =====================================================
--- TIFFIN APP - MANUAL TESTING SQL ASSIGNMENT
--- File: tiffin_manual_test_sql.sql
+-- TIFFIN DATABASE PROJECT
+-- File: tiffin_db_project.sql
+-- Database: Tiffin App
 -- =====================================================
 
--- TASK 1: DROP EXISTING TABLES
 
-DROP TABLE IF EXISTS login_log;
-DROP TABLE IF EXISTS app_users_before;
+-- STEP 1: DROP OLD TABLES
+
+DROP TABLE IF EXISTS password_resets;
+DROP TABLE IF EXISTS tiffin_orders;
 DROP TABLE IF EXISTS app_users;
 
 
 -- =====================================================
--- TASK 1: CREATE APP_USERS TABLE
+-- STEP 2: CREATE APP_USERS TABLE
 -- =====================================================
 
 CREATE TABLE app_users (
@@ -27,284 +32,365 @@ CREATE TABLE app_users (
 );
 
 
--- INSERT 8 TEST USERS
+-- =====================================================
+-- STEP 3: CREATE TIFFIN_ORDERS TABLE
+-- =====================================================
+
+CREATE TABLE tiffin_orders (
+    order_id INT PRIMARY KEY,
+    user_id INT,
+    meal_plan VARCHAR(100),
+    quantity INT,
+    amount DECIMAL(10,2),
+    order_date DATE,
+    order_status VARCHAR(30) DEFAULT 'Placed',
+
+    CHECK (quantity > 0),
+
+    FOREIGN KEY (user_id)
+        REFERENCES app_users(user_id)
+);
+
+
+-- =====================================================
+-- STEP 4: CREATE PASSWORD_RESETS TABLE
+-- =====================================================
+
+CREATE TABLE password_resets (
+    reset_id INT PRIMARY KEY,
+    user_id INT,
+    token_text VARCHAR(150) UNIQUE,
+    expires_on DATE,
+    used_flag CHAR(1) DEFAULT 'N',
+
+    FOREIGN KEY (user_id)
+        REFERENCES app_users(user_id)
+);
+
+
+-- =====================================================
+-- STEP 5: INSERT 3 BASELINE USERS
+-- USER IDs 1 TO 3
+-- =====================================================
 
 INSERT INTO app_users
-(user_id, full_name, email, phone, city, status,
- wallet_balance, failed_attempts)
+(user_id, full_name, email, phone, city,
+ status, wallet_balance, failed_attempts)
 VALUES
-
--- 2 ACTIVE USERS WITH WALLET BALANCE >= 500
-
-(1, 'Rahul Sharma', 'qa.rahul@example.com',
+(1, 'Rahul Sharma', 'rahul@example.com',
  '9876543210', 'Ahmedabad', 'Active', 600, 0),
 
-(2, 'Priya Patel', 'qa.priya@example.com',
+(2, 'Priya Patel', 'priya@example.com',
  '9876543211', 'Surat', 'Active', 500, 0),
 
--- 2 LOCKED USERS WITH 5 FAILED ATTEMPTS
-
-(3, 'Amit Shah', 'qa.amit@example.com',
- '9876543212', 'Vadodara', 'Locked', 200, 5),
-
-(4, 'Neha Mehta', 'qa.neha@example.com',
- '9876543213', 'Rajkot', 'Locked', 100, 5),
-
--- 2 INACTIVE USERS
-
-(5, 'Karan Desai', 'qa.karan@example.com',
- '9876543214', 'Mumbai', 'Inactive', 250, 0),
-
-(6, 'Sneha Joshi', 'qa.sneha@example.com',
- '9876543215', 'Pune', 'Inactive', 300, 0),
-
--- 2 NEW USERS WITH ZERO WALLET
-
-(7, 'Rohan Patel', 'qa.rohan@example.com',
- '9876543216', 'Ahmedabad', 'Active', 0, 0),
-
-(8, 'Pooja Shah', 'qa.pooja@example.com',
- '9876543217', 'Surat', 'Active', 0, 0);
+(3, 'Amit Shah', 'amit@example.com',
+ '9876543212', 'Vadodara', 'Active', 300, 0);
 
 
--- DISPLAY ALL USERS
+-- =====================================================
+-- STEP 6: INSERT 6 QA TEST USERS
+-- USER IDs 9001 TO 9006
+-- =====================================================
+
+INSERT INTO app_users
+(user_id, full_name, email, phone, city,
+ status, wallet_balance, failed_attempts)
+VALUES
+(9001, 'QA User One', 'qa.user01@example.com',
+ '9876500001', 'Ahmedabad', 'Active', 100, 0),
+
+(9002, 'QA User Two', 'qa.user02@example.com',
+ '9876500002', 'Surat', 'Active', 200, 0),
+
+(9003, 'QA User Three', 'qa.user03@example.com',
+ '9876500003', 'Rajkot', 'Locked', 0, 5),
+
+(9004, 'QA User Four', 'qa.user04@example.com',
+ '9876500004', 'Mumbai', 'Inactive', 0, 0),
+
+(9005, 'QA User Five', 'qa.user05@example.com',
+ '9876500005', 'Pune', 'Active', 50, 0),
+
+(9006, 'QA User Six', 'qa.user06@example.com',
+ '9876500006', 'Vadodara', 'Active', 0, 0);
+
+
+-- CHECK ALL USERS
 
 SELECT * FROM app_users;
 
 
 -- =====================================================
--- TASK 2: SIGNUP FEATURE TESTING
+-- STEP 7: INSERT 8 TIFFIN ORDERS
+-- 2 ORDERS FOR EACH BASELINE USER
+-- 2 ADDITIONAL QA ORDERS
+-- =====================================================
+
+INSERT INTO tiffin_orders
+(order_id, user_id, meal_plan, quantity,
+ amount, order_date, order_status)
+VALUES
+(1, 1, 'Monthly Veg Plan', 1, 2500, '2026-10-01', 'Delivered'),
+
+(2, 1, 'Weekly Veg Plan', 2, 1200, '2026-10-12', 'Delivered'),
+
+(3, 2, 'Monthly Special Plan', 1, 3000, '2026-10-03', 'Delivered'),
+
+(4, 2, 'Weekly Special Plan', 1, 1500, '2026-10-13', 'Placed'),
+
+(5, 3, 'Monthly Veg Plan', 1, 2500, '2026-10-05', 'Delivered'),
+
+(6, 3, 'Weekly Veg Plan', 2, 1200, '2026-10-14', 'Placed'),
+
+(7, 9001, 'Weekly Veg Plan', 1, 1200, '2026-10-10', 'Placed'),
+
+(8, 9002, 'Monthly Special Plan', 1, 3000, '2026-10-14', 'Placed');
+
+
+-- DISPLAY ALL ORDERS
+
+SELECT * FROM tiffin_orders;
+
+
+-- =====================================================
+-- STEP 8: INSERT 4 PASSWORD RESET REQUESTS
+-- INCLUDES VALID AND EXPIRED REQUESTS
+-- =====================================================
+
+INSERT INTO password_resets
+(reset_id, user_id, token_text, expires_on, used_flag)
+VALUES
+(1, 1, 'token_baseline_01', '2026-10-20', 'N'),
+
+(2, 2, 'token_baseline_02', '2026-10-10', 'N'),
+
+(3, 9001, 'token_qa_01', '2026-10-25', 'N'),
+
+(4, 9003, 'token_qa_02', '2026-10-30', 'Y');
+
+
+-- DISPLAY PASSWORD RESET REQUESTS
+
+SELECT * FROM password_resets;
+
+
+-- =====================================================
+-- STEP 9: SIX VALIDATION QUERIES
+-- TEST DAY = 2026-10-15
 -- =====================================================
 
 
--- TC_SIGNUP_01
--- INSERT A NEW SIGNUP USER
-
-INSERT INTO app_users
-(user_id, full_name, email, phone, city)
-VALUES
-(9, 'Signup User', 'qa.signup01@example.com',
- '9876543218', 'Ahmedabad');
-
-
--- VERIFY SIGNUP USER
--- Expected: Exactly 1 row, Active, wallet 0, failed attempts 0
+-- QUERY 1:
+-- USERS WITH MISSING PHONE OR CITY
+-- EXPECTED RESULT: 0 ROWS
 
 SELECT *
 FROM app_users
-WHERE email = 'qa.signup01@example.com'
-AND status = 'Active'
-AND wallet_balance = 0
-AND failed_attempts = 0;
+WHERE phone IS NULL
+   OR phone = ''
+   OR city IS NULL
+   OR city = '';
 
 
--- COUNT VERIFICATION
--- Expected count = 1
+-- QUERY 2:
+-- UNUSED AND NOT EXPIRED RESET REQUESTS
+-- EXPECTED: 2026-10-15 OR LATER
 
-SELECT COUNT(*) AS signup_test_count
-FROM app_users
-WHERE email = 'qa.signup01@example.com';
+SELECT *
+FROM password_resets
+WHERE used_flag = 'N'
+AND expires_on >= '2026-10-15';
 
 
--- TC_SIGNUP_02
--- DUPLICATE EMAIL TEST
+-- QUERY 3:
+-- UNUSED BUT EXPIRED RESET REQUESTS
 
--- Run this INSERT separately ONCE to get the duplicate email error.
--- After capturing the error, keep the statement commented out.
+SELECT *
+FROM password_resets
+WHERE used_flag = 'N'
+AND expires_on < '2026-10-15';
+
+
+-- QUERY 4:
+-- ORDERS WHERE QUANTITY OR AMOUNT IS NOT ABOVE ZERO
+-- EXPECTED RESULT: 0 ROWS
+
+SELECT *
+FROM tiffin_orders
+WHERE quantity <= 0
+   OR amount <= 0;
+
+
+-- QUERY 5:
+-- ONE USER'S ORDER HISTORY
+-- NEWEST ORDER FIRST
+-- USER ID = 1
+
+SELECT
+    u.user_id,
+    u.full_name,
+    o.order_id,
+    o.meal_plan,
+    o.quantity,
+    o.amount,
+    o.order_date,
+    o.order_status
+FROM app_users u
+JOIN tiffin_orders o
+ON u.user_id = o.user_id
+WHERE u.user_id = 1
+ORDER BY o.order_date DESC, o.order_id DESC;
+
+
+-- QUERY 6:
+-- USERS WHO NEVER PLACED AN ORDER
+-- USING LEFT JOIN
+
+SELECT
+    u.user_id,
+    u.full_name,
+    u.email
+FROM app_users u
+LEFT JOIN tiffin_orders o
+ON u.user_id = o.user_id
+WHERE o.order_id IS NULL;
+
+
+-- =====================================================
+-- STEP 10: FIVE NEGATIVE TESTS
+-- RUN EACH STATEMENT SEPARATELY
+-- CAPTURE THE ERROR SCREENSHOT
+-- THEN KEEP EACH STATEMENT COMMENTED OUT
+-- =====================================================
+
+
+-- TEST 1: ORDER FOR NON-EXISTING USER ID 999
+-- EXPECTED: FOREIGN KEY ERROR
+
+-- INSERT INTO tiffin_orders
+-- (order_id, user_id, meal_plan, quantity,
+-- amount, order_date)
+-- VALUES
+-- (99, 999, 'Weekly Veg Plan', 1, 1200, '2026-10-15');
+
+-- ACTUAL ERROR:
+-- [Paste exact phpMyAdmin error message here]
+
+
+-- TEST 2: NEGATIVE QUANTITY
+-- EXPECTED: CHECK CONSTRAINT ERROR
+
+-- INSERT INTO tiffin_orders
+-- (order_id, user_id, meal_plan, quantity,
+-- amount, order_date)
+-- VALUES
+-- (100, 1, 'Weekly Veg Plan', -2, 1200, '2026-10-15');
+
+-- ACTUAL ERROR:
+-- [Paste exact phpMyAdmin error message here]
+
+
+-- TEST 3: DUPLICATE EMAIL
+-- EXPECTED: UNIQUE CONSTRAINT ERROR
 
 -- INSERT INTO app_users
 -- (user_id, full_name, email, phone, city)
 -- VALUES
--- (10, 'Duplicate Signup', 'qa.signup01@example.com',
--- '9876543219', 'Surat');
+-- (9010, 'Duplicate User', 'rahul@example.com',
+-- '9876500010', 'Ahmedabad');
 
--- Actual error from phpMyAdmin:
--- [Paste the exact duplicate entry error here]
-
-
--- TC_SIGNUP_03
--- TEST INVALID 9-DIGIT PHONE NUMBER
-
-INSERT INTO app_users
-(user_id, full_name, email, phone, city)
-VALUES
-(10, 'Invalid Phone User', 'qa.phone01@example.com',
- '987654321', 'Ahmedabad');
+-- ACTUAL ERROR:
+-- [Paste exact phpMyAdmin error message here]
 
 
--- FIND ALL PHONE NUMBERS NOT HAVING 10 CHARACTERS
+-- TEST 4: DUPLICATE RESET TOKEN
+-- EXPECTED: UNIQUE CONSTRAINT ERROR
 
-SELECT user_id, full_name, email, phone
-FROM app_users
-WHERE phone NOT LIKE '__________';
+-- INSERT INTO password_resets
+-- (reset_id, user_id, token_text, expires_on)
+-- VALUES
+-- (10, 1, 'token_baseline_01', '2026-11-01');
 
-
--- =====================================================
--- TASK 3: LOGIN LOG TABLE
--- =====================================================
-
-DROP TABLE IF EXISTS login_log;
-
-CREATE TABLE login_log (
-    log_id INT PRIMARY KEY,
-    user_id INT,
-    result VARCHAR(20),
-    log_date DATETIME
-);
+-- ACTUAL ERROR:
+-- [Paste exact phpMyAdmin error message here]
 
 
--- INSERT 8 LOGIN LOG RECORDS
--- USER 3 IS LOCKED AND HAS 5 FAILED LOGINS
+-- TEST 5: DELETE USER WHO HAS EXISTING ORDERS
+-- EXPECTED: FOREIGN KEY ERROR
 
-INSERT INTO login_log
-(log_id, user_id, result, log_date)
-VALUES
+-- DELETE FROM app_users
+-- WHERE user_id = 1;
 
-(1, 3, 'Failed', '2026-12-15 09:00:00'),
-(2, 3, 'Failed', '2026-12-15 09:05:00'),
-(3, 3, 'Failed', '2026-12-15 09:10:00'),
-(4, 3, 'Failed', '2026-12-15 09:15:00'),
-(5, 3, 'Failed', '2026-12-15 09:20:00'),
-
-(6, 1, 'Success', '2026-12-15 10:00:00'),
-(7, 2, 'Success', '2026-12-15 10:05:00'),
-(8, 4, 'Failed', '2026-12-15 10:10:00');
-
-
--- DISPLAY ALL LOGIN LOGS
-
-SELECT * FROM login_log;
+-- ACTUAL ERROR:
+-- [Paste exact phpMyAdmin error message here]
 
 
 -- =====================================================
--- LOGIN TROUBLESHOOTING QUERIES
--- USER 3: AMIT SHAH
+-- STEP 11: CLEANUP TEST RECORDS
+-- KEEP BASELINE USERS 1, 2 AND 3
+-- KEEP THEIR ORDERS
 -- =====================================================
 
 
--- QUERY 1: CHECK USER STATUS AND FAILED ATTEMPTS
+-- SELECT BEFORE CLEANUP
 
-SELECT user_id, full_name, email, status, failed_attempts
-FROM app_users
-WHERE user_id = 3;
+SELECT * FROM app_users
+ORDER BY user_id;
 
+SELECT * FROM tiffin_orders
+ORDER BY order_id;
 
--- QUERY 2: SHOW LATEST 3 LOGIN LOG RECORDS
--- ORDER BY log_id DESC
-
-SELECT *
-FROM login_log
-WHERE user_id = 3
-ORDER BY log_id DESC
-LIMIT 3;
+SELECT * FROM password_resets
+ORDER BY reset_id;
 
 
--- QUERY 3: SHOW EACH USER HAVING FAILED LOGIN
--- EACH USER SHOULD APPEAR ONLY ONCE
+-- DISABLE SAFE UPDATE MODE IF REQUIRED
 
-SELECT DISTINCT
-    u.user_id,
-    u.full_name,
-    u.email,
-    u.status
-FROM app_users u
-JOIN login_log l
-ON u.user_id = l.user_id
-WHERE l.result = 'Failed';
+SET SQL_SAFE_UPDATES = 0;
 
 
--- =====================================================
--- TASK 4: UPDATE PROFILE FEATURE TESTING
--- =====================================================
+-- DELETE QA TEST ORDERS FIRST
+
+DELETE FROM tiffin_orders
+WHERE user_id BETWEEN 9001 AND 9006;
 
 
--- REMOVE OLD BACKUP TABLE IF IT EXISTS
+-- DELETE QA PASSWORD RESET REQUESTS
 
-DROP TABLE IF EXISTS app_users_before;
-
-
--- COPY ORIGINAL APP_USERS TABLE
-
-CREATE TABLE app_users_before AS
-SELECT * FROM app_users;
+DELETE FROM password_resets
+WHERE user_id BETWEEN 9001 AND 9006;
 
 
--- DISPLAY ORIGINAL PROFILE
+-- DELETE QA TEST USERS
 
-SELECT *
-FROM app_users_before
-WHERE user_id = 1;
-
-
--- UPDATE CITY AND PHONE OF EXACTLY ONE USER
-
-UPDATE app_users
-SET city = 'Gandhinagar',
-    phone = '9998887776'
-WHERE user_id = 1;
+DELETE FROM app_users
+WHERE user_id BETWEEN 9001 AND 9006;
 
 
--- DISPLAY UPDATED PROFILE
+-- SELECT AFTER CLEANUP
 
-SELECT *
-FROM app_users
-WHERE user_id = 1;
+SELECT * FROM app_users
+ORDER BY user_id;
+
+SELECT * FROM tiffin_orders
+ORDER BY order_id;
+
+SELECT * FROM password_resets
+ORDER BY reset_id;
 
 
--- COMPARE OLD AND NEW TABLES
--- SHOW ONLY ROWS WHERE ANY COLUMN IS DIFFERENT
--- NO USER ID FILTER USED
+-- FINAL COUNTS
 
-SELECT
-    old.user_id,
+SELECT COUNT(*) AS remaining_users
+FROM app_users;
 
-    old.full_name AS old_full_name,
-    new.full_name AS new_full_name,
+SELECT COUNT(*) AS remaining_orders
+FROM tiffin_orders;
 
-    old.email AS old_email,
-    new.email AS new_email,
-
-    old.phone AS old_phone,
-    new.phone AS new_phone,
-
-    old.city AS old_city,
-    new.city AS new_city,
-
-    old.status AS old_status,
-    new.status AS new_status,
-
-    old.wallet_balance AS old_wallet_balance,
-    new.wallet_balance AS new_wallet_balance,
-
-    old.failed_attempts AS old_failed_attempts,
-    new.failed_attempts AS new_failed_attempts
-
-FROM app_users_before old
-
-JOIN app_users new
-ON old.user_id = new.user_id
-
-WHERE
-    NOT (old.full_name <=> new.full_name)
-    OR NOT (old.email <=> new.email)
-    OR NOT (old.phone <=> new.phone)
-    OR NOT (old.city <=> new.city)
-    OR NOT (old.status <=> new.status)
-    OR NOT (old.wallet_balance <=> new.wallet_balance)
-    OR NOT (old.failed_attempts <=> new.failed_attempts);
+SELECT COUNT(*) AS remaining_resets
+FROM password_resets;
 
 
 -- =====================================================
--- FINAL VERIFICATION
--- =====================================================
-
-SELECT * FROM app_users;
-
-SELECT * FROM login_log;
-
-SELECT * FROM app_users_before;
-
-
--- =====================================================
--- END OF TIFFIN APP MANUAL TESTING ASSIGNMENT
+-- END OF TIFFIN DATABASE PROJECT
 -- =====================================================
